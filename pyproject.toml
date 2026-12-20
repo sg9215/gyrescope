@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gyrescope"
+version = "1.0.0"
+description = "Offline loop auditor for AI-agent tool-call transcripts: repeat, cycle, fuzzy and progress detectors with evidence-cited verdicts. Zero dependencies."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Subhasish Giri" }]
+keywords = ["ai-agents", "loop-detection", "llm", "forensics", "cli",
+            "developer-tools", "transcript", "observability"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: System :: Monitoring",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+gyrescope = "gyrescope.cli:run"
+
+[tool.setuptools]
+packages = ["gyrescope"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

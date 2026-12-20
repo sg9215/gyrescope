@@ -1,0 +1,6 @@
+# Runtime dependencies: NONE.
+# gyrescope is deliberately standard-library only (Python 3.10+).
+# The badge on README.md says "dependencies 0" and tests/test_offline.py
+# enforces that with an import allowlist, so this file stays empty on
+# purpose. Do not add runtime dependencies here without updating the
+# offline-enforcement test, the README security model and the badge.
