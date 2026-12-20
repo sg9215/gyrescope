@@ -2,9 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   test:
@@ -29,9 +31,9 @@ jobs:
         run: pytest -q
       - name: Selfcheck (verdict + exit-code contract)
         run: python demo/run_demo.py
-      - name: Demo: planted loop fails with exit 2
+      - name: "Demo - planted loop fails with exit 2"
         run: |
           python -m gyrescope check examples/loop.jsonl > /dev/null 2>&1 || code=$?
           test "${code:-0}" -eq 2
-      - name: Demo: clean transcript passes with exit 0
+      - name: "Demo - clean transcript passes with exit 0"
         run: python -m gyrescope check examples/clean.jsonl > /dev/null
