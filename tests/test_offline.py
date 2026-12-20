@@ -117,11 +117,12 @@ def test_engine_runs_with_dns_sabotaged(monkeypatch):
 
 
 def test_engine_is_read_only(tmp_path, monkeypatch):
-    # snapshot the tree before and after an analysis run
+    # the write-guard is the tripwire: any write-mode open raises
     (tmp_path / "t.jsonl").write_text("\n".join(
         json.dumps({"tool": "a", "args": {"n": i}}) for i in range(30)),
         encoding="utf-8")
 
+    before = sorted(p.name for p in tmp_path.iterdir())
     opened = []
 
     real_open = io.open
@@ -133,7 +134,9 @@ def test_engine_is_read_only(tmp_path, monkeypatch):
                                  % (file, mode))
         return real_open(file, mode, *args, **kwargs)
 
-    monkeypatch.setattr(io, "open", tracking_open)  # pathlib routes through io
+    monkeypatch.setattr(io, "open", tracking_open)  # cover all routing paths
+    import builtins
+    monkeypatch.setattr(builtins, "open", tracking_open)
 
     # exercise the real file-reading path under the write guard
     from gyrescope.policy import Policy
@@ -144,8 +147,13 @@ def test_engine_is_read_only(tmp_path, monkeypatch):
                       for e in events_loaded],
                      input_name=str(tmp_path / "t.jsonl"))
     assert report.verdict == "OK"
-    # read-only opens happened; writes would have raised above
-    assert any(path.endswith("t.jsonl") for path, mode in opened)
+    # any opens that happened were read-only (writes would have raised),
+    # and nothing new appeared on disk
+    for path, mode in opened:
+        assert not any(m in mode for m in ("w", "a", "x", "+")), \
+            "write-mode open recorded: %r %r" % (path, mode)
+    after = sorted(p.name for p in tmp_path.iterdir())
+    assert before == after
 
 
 def test_analyze_rejects_non_dict_events():
